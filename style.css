@@ -493,6 +493,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: var(--space-6);
+  perspective: 800px;
 }
 
 .exp-card {
@@ -500,9 +501,11 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
+  transform-style: preserve-3d;
+  will-change: transform;
   transition: border-color var(--transition-interactive),
               box-shadow var(--transition-interactive),
-              transform var(--transition-interactive);
+              transform 0.4s var(--ease-out);
 }
 
 .exp-card:hover {
@@ -562,6 +565,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: var(--space-6);
+  perspective: 800px;
 }
 
 .lang-card {
@@ -572,9 +576,11 @@
   display: flex;
   gap: var(--space-5);
   align-items: flex-start;
+  transform-style: preserve-3d;
+  will-change: transform;
   transition: border-color var(--transition-interactive),
               box-shadow var(--transition-interactive),
-              transform var(--transition-interactive);
+              transform 0.4s var(--ease-out);
 }
 
 .lang-card:hover {
@@ -951,4 +957,22 @@
   margin-inline: auto;
   border: none;
   border-top: 1px solid var(--color-divider);
+}
+
+
+/* ================================================================
+   TILT CARDS
+   ================================================================ */
+.card--tilt-active {
+  perspective: 800px;
+}
+
+/* ================================================================
+   REDUCED MOTION
+   ================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .card--tilt-active {
+    transform: none !important;
+    perspective: none !important;
+  }
 }

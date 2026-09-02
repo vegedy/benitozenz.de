@@ -125,6 +125,63 @@
   });
 
 
+  /* ---------- TILT CARDS ---------- */
+  // Subtle 3D tilt on mouse hover for exp/lang/paper cards.
+  // Respects prefers-reduced-motion and touch devices.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const cards = document.querySelectorAll('.exp-card, .lang-card, .paper-card');
+
+  if (cards.length && !reducedMotion && finePointer) {
+    const MAX_TILT = 5; // degrees
+    const SMOOTHING = 0.25; // 0-1, lower = smoother/softer
+
+    cards.forEach(function (card) {
+      card.classList.add('card--tilt-active');
+
+      let currentRX = 0;
+      let currentRY = 0;
+      let targetRX = 0;
+      let targetRY = 0;
+      let rafId = null;
+
+      function render() {
+        // Ease current values toward targets to smooth out jitter
+        currentRX += (targetRX - currentRX) * SMOOTHING;
+        currentRY += (targetRY - currentRY) * SMOOTHING;
+        card.style.transform =
+          'rotateX(' + currentRX.toFixed(2) + 'deg) rotateY(' + currentRY.toFixed(2) + 'deg) translateY(-2px)';
+
+        if (Math.abs(targetRY - currentRY) > 0.01 || Math.abs(targetRX - currentRX) > 0.01) {
+          rafId = requestAnimationFrame(render);
+        } else {
+          currentRX = targetRX;
+          currentRY = targetRY;
+          rafId = null;
+        }
+      }
+
+      card.addEventListener('mousemove', function (e) {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        targetRY = (px - 0.5) * 2 * MAX_TILT;
+        targetRX = (0.5 - py) * 2 * MAX_TILT;
+        if (rafId === null) {
+          rafId = requestAnimationFrame(render);
+        }
+      });
+
+      card.addEventListener('mouseleave', function () {
+        targetRX = 0;
+        targetRY = 0;
+        if (rafId === null) {
+          rafId = requestAnimationFrame(render);
+        }
+      });
+    });
+  }
+
   /* ---------- SCROLL REVEAL (JS fallback) ---------- */
   // For browsers that don't support animation-timeline: view()
   if (!CSS.supports('animation-timeline', 'view()')) {
