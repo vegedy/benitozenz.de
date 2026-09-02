@@ -133,8 +133,8 @@
   const cards = document.querySelectorAll('.exp-card, .lang-card, .paper-card');
 
   if (cards.length && !reducedMotion && finePointer) {
-    const MAX_TILT = 5; // degrees
-    const SMOOTHING = 0.25; // 0-1, lower = smoother/softer
+    const MAX_TILT = 3; // degrees
+    const SMOOTHING = 0.05; // 0-1, lower = smoother/softer
 
     cards.forEach(function (card) {
       card.classList.add('card--tilt-active');
@@ -175,6 +175,82 @@
       card.addEventListener('mouseleave', function () {
         targetRX = 0;
         targetRY = 0;
+        if (rafId === null) {
+          rafId = requestAnimationFrame(render);
+        }
+      });
+    });
+  }
+
+  /* ---------- MAGNETIC CTA BUTTONS ---------- */
+  // Buttons subtly attract toward the cursor when it's nearby and
+  // spring back to their origin on leave. Respects reduced motion
+  // and touch devices.
+  const magneticButtons = document.querySelectorAll('.hero-cta-group .btn, .contact-cta-group .btn');
+
+  if (magneticButtons.length && !reducedMotion && finePointer) {
+    const MAGNET_STRENGTH = 0.1; // fraction of distance the button moves
+    const MAGNET_RADIUS = 350; // px attraction radius from button center
+
+    magneticButtons.forEach(function (btn) {
+      let rafId = null;
+      let currentX = 0;
+      let currentY = 0;
+      let targetX = 0;
+      let targetY = 0;
+      let active = false;
+
+      function render() {
+        // Ease current position toward target for smooth motion
+        currentX += (targetX - currentX) * 0.18;
+        currentY += (targetY - currentY) * 0.18;
+        btn.style.transform =
+          'translate(' + currentX.toFixed(2) + 'px,' + currentY.toFixed(2) + 'px)';
+
+        if (active && (Math.abs(targetX - currentX) > 0.1 || Math.abs(targetY - currentY) > 0.1)) {
+          rafId = requestAnimationFrame(render);
+        } else if (active) {
+          currentX = targetX;
+          currentY = targetY;
+          rafId = null;
+        } else {
+          // Not active (leaving) — finish springing back to origin
+          if (Math.abs(currentX) > 0.1 || Math.abs(currentY) > 0.1) {
+            rafId = requestAnimationFrame(render);
+          } else {
+            btn.style.transform = '';
+            currentX = 0;
+            currentY = 0;
+            rafId = null;
+          }
+        }
+      }
+
+      btn.addEventListener('mousemove', function (e) {
+        const rect = btn.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < MAGNET_RADIUS) {
+          active = true;
+          targetX = dx * MAGNET_STRENGTH;
+          targetY = dy * MAGNET_STRENGTH;
+        } else {
+          targetX = 0;
+          targetY = 0;
+        }
+        if (rafId === null) {
+          rafId = requestAnimationFrame(render);
+        }
+      });
+
+      btn.addEventListener('mouseleave', function () {
+        active = false;
+        targetX = 0;
+        targetY = 0;
         if (rafId === null) {
           rafId = requestAnimationFrame(render);
         }
