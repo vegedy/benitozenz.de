@@ -218,13 +218,11 @@ function story(p,phone=false){
   const target=x+(phone?472:520)
   const prompt=m(94.6,96.4)
   g(prompt,at(0,16*(1-prompt)));add('<text x="'+x+'" y="'+row+'" class="i" font-size="'+(phone?45:49)+'" textLength="'+(target-x-8)+'" lengthAdjust="spacingAndGlyphs">Frag ihn am besten selbst</text>');end()
-  const t=m(91,96.7)
+  const t=mix(p,91,97.4)
   if(p>=91){
    point.x=lerp(X,target,t*t)
-   // Ein einziger kleiner Sprung, auch beim Rückwärtsscrollen an derselben Stelle.
-   const bounce=clamp((p-96.7)/.7)
    point.landed=t===1
-   point.y=lerp(H-58,row-5,t)-6*Math.sin(Math.PI*bounce)**2
+   point.y=lerp(H-58,row-5,t)
    point.r=lerp(6,5,t)
   }
   const reveal=[0,1,2].map(i=>m(97.9+i*.5,98.65+i*.5))
