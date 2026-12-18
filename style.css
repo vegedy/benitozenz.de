@@ -16,7 +16,7 @@ button:disabled{opacity:.3;cursor:default}
 #screen text{fill:var(--ink);font-family:F,serif;letter-spacing:-.03em}
 #screen .i{font-style:italic}
 #screen .m{font-family:M,monospace;letter-spacing:.045em;fill:var(--gray)}
-#screen .r{fill:var(--red)}
+#screen .r{fill:var(--red);fill:color-mix(in srgb,var(--red) var(--active,100%),var(--gray))}
 #send,#links{position:absolute;transform:translate(-50%,-50%)}
 #send{color:var(--paper);background:var(--ink);border-radius:50%;padding:0;line-height:0;transition:background .15s}
 #send:hover{background:var(--red)}
@@ -35,3 +35,7 @@ noscript{position:fixed;inset:15%;background:var(--paper);font:22px F,serif}
 @media(max-width:620px){header,#tools{font-size:12px}.arrows{gap:0}.arrows button{width:32px}#label{font-size:10px}.arrows button{font-size:20px}#home{font-size:27px}}
 @media(max-width:369px){#label{display:none}}
 @media(max-height:500px){header{height:36px}#home{font-size:23px}#tools{height:30px}nav{margin:0}nav button{height:16px}}
+@media(prefers-reduced-motion:no-preference){
+ button,a{transition:color .2s ease,opacity .2s ease}
+ nav button:before{transition:background .2s ease}
+}

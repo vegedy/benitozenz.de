@@ -6,11 +6,23 @@ let timer=0,playing=false,previousTime=0,position=0,lastText='',lastPaint='',req
 const maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight)
 const progress=()=>clamp(scrollY/maxScroll())*100
 const nearest=p=>stops.reduce((a,b)=>Math.abs(a-p)<Math.abs(b-p)?a:b)
-function paint(){
+let displayed=progress(),lastFrame=0,stepMotion=null
+function paint(time=performance.now()){
  request=0
- const p=progress(), i=chapters.reduce((n,[v],j)=>p>=v?j:n,0)
+ const target=progress()
+ // Kurzes, zeitbasiertes Nachlaufen für Mausrad und Touch. Große Sprünge direkt anzeigen.
+ const dt=lastFrame?Math.min(50,time-lastFrame):16
+ lastFrame=time
+ if(playing||reduced.matches||stepMotion?.target!==target)stepMotion=null
+ if(stepMotion){
+  displayed=lerp(stepMotion.from,target,mix(time,stepMotion.start,stepMotion.start+520))
+ }else if(playing||reduced.matches||Math.abs(target-displayed)>6)displayed=target
+ else displayed=lerp(displayed,target,1-Math.exp(-dt/65))
+ if(Math.abs(target-displayed)<.002){displayed=target;stepMotion=null}
+ else invalidate()
+ const p=displayed,i=chapters.reduce((n,[v],j)=>p>=v?j:n,0)
  const w=stage.clientWidth,h=stage.clientHeight
- const q=reduced.matches?nearest(p):p
+ const q=reduced.matches?nearest(p):(playing?position:p)
  const key=[w,h,q].join(':')
  if(key!==lastPaint){
   lastPaint=key
@@ -62,7 +74,9 @@ function run(time){
  if(!playing)return
  if(previousTime)position+=Math.min(100,time-previousTime)*100/duration
  previousTime=time
- scrollTo(0,maxScroll()*Math.min(position,100)/100)
+ position=Math.min(position,100)
+ scrollTo(0,maxScroll()*position/100)
+ invalidate()
  if(position>=100)pause()
  else timer=requestAnimationFrame(run)
 }
@@ -77,6 +91,9 @@ function start(){
 function go(p){
  pause()
  scrollTo(0,Math.round(maxScroll()*p/100))
+ const target=progress()
+ stepMotion=Math.abs(target-displayed)<=6?{from:displayed,target,start:performance.now()}:null
+ invalidate()
 }
 function step(dir){
  const p=progress()

@@ -9,7 +9,7 @@ function story(p,phone=false){
  const point={x:X,y:Y,r:6}
  let send=null,links=null
  const top=phone?142:108, gap=phone?195:337, track=Y+765
- const pan=540*m(3,12)+(track-top-540)*m(14,22)
+ const pan=540*m(2,10)+(track-top-540)*m(14,22)
  const startX=X+(phone?168:225), startY=Y-24
  const handoff=m(18,22),read=m(21,24)
  const tab= -1+m(34,36)+m(46,48)
@@ -18,6 +18,7 @@ function story(p,phone=false){
  if(p<24){
   g(1-m(21,24),at(0,-pan))
   if(p<11){
+   g(1-m(6,10))
    const w=phone?556:872
    const frame=1-m(1,5)
    g(frame)
@@ -31,6 +32,7 @@ function story(p,phone=false){
    path('M-13 -33C-13 -55 18 -53 15 -35C13 -23 0 -25 0 -13',ink,4.2);end()
    send={x:X+w/2-58,y:Y+45-pan,d:phone?69:64,opacity:1-m(.4,3)}
    g(1-m(0,1.7));mono(X,Y+175,'SENDEN ODER SCROLLEN  ↓',false,14);end()
+   end()
   }
   let cy=Y+540
   let t=m(.6,8.5),e=1-t, finish=cy-87
@@ -55,8 +57,10 @@ function story(p,phone=false){
   mono(X,track+6,'spawn_agent × 3',false,17)
   end()
   if(p<18){
-   const arc=Math.PI*m(15.8,17.2)
-   point.x=x-107*(m(15,15.8)-m(17.2,18))-28*Math.sin(arc)
+   // Eine Wegstrecke für beide Geraden und den Halbkreis, ohne Halt an den Tangenten.
+   const perimeter=214+28*Math.PI,distance=perimeter*m(15,18)
+   const arc=clamp((distance-107)/(28*Math.PI))*Math.PI
+   point.x=x-Math.min(distance,107,perimeter-distance)-28*Math.sin(arc)
    point.y=y+(track-28-finish)*m(8.5,15)+28*(1-Math.cos(arc))-pan
   }
   end()
@@ -76,11 +80,14 @@ function story(p,phone=false){
    let dy=(1-read)*102
    path('M0 '+28*(1-read)+' C0 '+88*(1-read)+' '+x+' '+44*(1-read)+' '+x+' '+dy,gray,1.2)
    node(x,dy,4,gray,paper)
+   const label=groups[i+1].toUpperCase()
    g(.64+.36*active)
+   add('<g style="--active:'+active*100+'%">')
    if(phone){
-    mono(x,dy+40,'0'+(i+2),active>.5,14)
-    mono(x,dy+72,groups[i+1].toUpperCase(),active>.5,14)
-   }else mono(x,dy+45,'0'+(i+2)+' / '+groups[i+1].toUpperCase(),active>.5,16)
+    mono(x,dy+40,'0'+(i+2),true,14)
+    mono(x,dy+72,label,true,14)
+   }else mono(x,dy+45,'0'+(i+2)+' / '+label,true,16)
+   end()
    end()
   }
   end()
@@ -88,18 +95,12 @@ function story(p,phone=false){
  if(p>22&&p<60){
   records.forEach(([title,meta,summary],i)=>{
    const mid=25+i*4
-   if(Math.abs(p-mid)>=2.5)return
-   // Ein horizontaler Ausschnitt pro Eintrag trennt benachbarte Seiten.
-   const enter=m(mid-2.5,mid-1.5),exit=m(mid+1.5,mid+2.5)
-   const op=(i===0?enter:1)*(i===8?1-exit:1)
+   if(Math.abs(p-mid)>=2.9)return
+   const enter=m(mid-2.9,mid-1.1),exit=m(mid+1.1,mid+2.9)
    const dx=W*(1-enter-exit)
-   let y=Y+(phone?-5:6)
-   add('<defs><clipPath id="slide'+i+'"><rect x="'+(dx-X)+'" y="-180" width="'+W+'" height="650"/></clipPath></defs>')
-   g(op,at(X,y))
-   add('<g clip-path="url(#slide'+i+')">')
-   g(1,at(dx*(phone?1:.84),0))
+   g(enter*(1-exit),at(X+dx,Y+(phone?-5:6)))
    g(1,at(0,phone?-30:-38,phone?1.18:1))
-   sketch(i,m(mid-2.6,mid+2.55));end()
+   sketch(i,m(mid-2.9,mid+2.9));end()
    let head=phone?132:94
    if(phone&&i===4){text(0,head,'Visualisierungsmethoden',39,'i');text(0,head+44,'in Python',39,'i');head+=44}
    else text(0,head,title,phone?(i===7?41:44):48,'i')
@@ -108,7 +109,7 @@ function story(p,phone=false){
     let idx=summary.lastIndexOf(' ',Math.ceil(summary.length*.61))
     text(0,head+98,summary.slice(0,idx),26);text(0,head+131,summary.slice(idx+1),26)
    }else text(0,head+91,summary,phone?25:24)
-   end();end();end()
+   end()
   })
   g(m(22,24)*(1-m(57,59)))
   const idx=Math.min(8,Math.max(0,Math.floor((p-23)/4)))
@@ -154,7 +155,7 @@ function story(p,phone=false){
   let lines=phone?['Könnte ich bessere Antworten','geben, wenn ich das Verhalten','meines Nutzers überwache?']:['Könnte ich bessere Antworten geben, wenn ich','das Verhalten meines Nutzers überwache?']
   lines.forEach((v,i)=>text(left,y1-25-(lines.length-1-i)*(phone?49:56),v,phone?36:43,'','start'))
   end()
-  g(m(77.8,79.1))
+  g(m(76.8,79.1))
   if(phone){
    text(left,y2-76,'Darf ich das deshalb ohne',40,'i','start')
    text(left,y2-23,'seine Zustimmung?',40,'i','start')
@@ -191,7 +192,7 @@ function story(p,phone=false){
    ['Benito ist Familienvater und Softwareentwickler.','Er studiert Data Science und liebt Logik und einen','gesunden Lebensstil.'],
    ['Er mag sachliche Argumente und prüft gern, ob seine','Überzeugungen zusammenpassen.']
   ]
-  g(m(90.5,92));mono(x,y,'WER IST BENITO ZENZ?',true,16,'start');line(x,y+24,W-x,y+24,hair);end()
+  g(m(89.9,92));mono(x,y,'WER IST BENITO ZENZ?',true,16,'start');line(x,y+24,W-x,y+24,hair);end()
   let row=y+92
   lines.forEach((block,i)=>{
    let a=m(91+i*2,93+i*2)
@@ -204,7 +205,7 @@ function story(p,phone=false){
   g(m(95,97));add('<text x="'+x+'" y="'+row+'" class="i" font-size="'+(phone?45:49)+'" textLength="'+(target-x-8)+'" lengthAdjust="spacingAndGlyphs">Frag ihn am besten selbst</text>');end()
   let t=m(91,98)
   if(p>=91){
-   point.x=lerp(X,target,ease(t))
+   point.x=lerp(X,target,t*t)
    point.y=lerp(H-58,row-5,t)
    point.r=lerp(6,5,t)
   }
