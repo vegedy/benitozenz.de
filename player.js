@@ -40,6 +40,10 @@ function resetMotion(){
  dot.classList.remove('idle')
 }
 function movePoint(point,time,q,w,h){
+ if(point.landed){
+  if(sample)resetMotion()
+  return
+ }
  if(reduced.matches||pausedAt!==null)return
  if(sample&&(sample.w!==w||sample.h!==h||Math.abs(q-sample.q)>6))resetMotion()
  const {x,y,modelY}=point
@@ -107,6 +111,13 @@ function paint(time=performance.now()){
    if(attr.d)el.style.width=el.style.height=Math.max(40,scale*attr.d)+'px'
   }
   place(send,scene.send);place(links,scene.links)
+  if(!links.hidden)scene.links.reveal.forEach((amount,i)=>{
+   const link=links.children[i]
+   // Unsichtbare Links behalten ihren Platz, sind aber nicht fokussierbar.
+   link.style.visibility=amount?'visible':'hidden'
+   link.style.opacity=amount
+   link.style.transform='translateY('+12*scale*(1-amount)+'px)'
+  })
  }
  let index=Math.floor((p-23)/4)
  const label=p>=23&&p<59?groups[Math.floor(index/3)]+' · '+(index%3+1)+'/3':chapters[i][2]
@@ -161,7 +172,8 @@ function go(p){
  pause()
  scrollTo(0,Math.round(maxScroll()*p/100))
  const target=progress()
- stepMotion=Math.abs(target-displayed)<=6?{from:displayed,target,start:performance.now()}:null
+ if(p===100)displayed=target
+ stepMotion=p!==100&&Math.abs(target-displayed)<=6?{from:displayed,target,start:performance.now()}:null
  invalidate()
 }
 function step(dir){
@@ -225,7 +237,8 @@ addEventListener('keydown',e=>{
  if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){
   e.preventDefault();step(['ArrowRight','ArrowDown'].includes(e.key)?1:-1);return
  }
- if(['Escape','Home','End','PageUp','PageDown'].includes(e.key))pause()
+ if(e.key==='End'){e.preventDefault();go(100);return}
+ if(['Escape','Home','PageUp','PageDown'].includes(e.key))pause()
 })
 addEventListener('scroll',invalidate,{passive:true})
 addEventListener('resize',invalidate)

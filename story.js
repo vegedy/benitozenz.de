@@ -218,14 +218,17 @@ function story(p,phone=false){
   const target=x+(phone?472:520)
   const prompt=m(94.6,96.4)
   g(prompt,at(0,16*(1-prompt)));add('<text x="'+x+'" y="'+row+'" class="i" font-size="'+(phone?45:49)+'" textLength="'+(target-x-8)+'" lengthAdjust="spacingAndGlyphs">Frag ihn am besten selbst</text>');end()
-  let t=m(91,98)
+  const t=m(91,96.7)
   if(p>=91){
    point.x=lerp(X,target,t*t)
-   point.y=lerp(H-58,row-5,t)
+   // Ein einziger kleiner Sprung, auch beim Rückwärtsscrollen an derselben Stelle.
+   const bounce=clamp((p-96.7)/.7)
+   point.landed=t===1
+   point.y=lerp(H-58,row-5,t)-6*Math.sin(Math.PI*bounce)**2
    point.r=lerp(6,5,t)
   }
-  const show=m(97.5,99.5)
-  links={x:X,y:row+(phone?112:81)+14*(1-show),opacity:show}
+  const reveal=[0,1,2].map(i=>m(97.9+i*.5,98.65+i*.5))
+  links={x:X,y:row+(phone?112:81),opacity:reveal[0]>0?1:0,reveal}
  }
  return {W,H,point,send,links,svg:b.markup()}
 }
