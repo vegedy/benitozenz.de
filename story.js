@@ -45,6 +45,7 @@ function story(p,phone=false){
   mono(X-size+24,cy-124,'AGENT HARNESS',false,14,'start')
   model(X,cy,p*2)
   end()
+  line(X,cy-87,X,cy+87,red,1.8,m(8,10))
   g(m(11,13)*(1-m(19,21)))
   line(X,cy+87,X,track-28,red,1.6)
   mono(X+18,cy+130,'Tool Call',true,14,'start')
@@ -54,10 +55,9 @@ function story(p,phone=false){
   mono(X,track+6,'spawn_agent × 3',false,17)
   end()
   if(p<18){
-   const angle=Math.PI*m(8.5,12)
    const arc=Math.PI*m(15.8,17.2)
-   point.x=x+87*Math.sin(angle)-107*(m(15,15.8)-m(17.2,18))-28*Math.sin(arc)
-   point.y=y+87*(1-Math.cos(angle))+110*m(12,15)+28*(1-Math.cos(arc))-pan
+   point.x=x-107*(m(15,15.8)-m(17.2,18))-28*Math.sin(arc)
+   point.y=y+(track-28-finish)*m(8.5,15)+28*(1-Math.cos(arc))-pan
   }
   end()
  }
@@ -178,9 +178,8 @@ function story(p,phone=false){
   line(X,cy,X,H-58,red,1.6);model(X,cy,p*2)
   end()
   if(p>=85){
-   const angle=Math.PI*m(87,89)
-   point.x=X+87*Math.sin(angle)
-   point.y=lerp(top,cy-87,m(85,87))+87*(1-Math.cos(angle))+(H-58-cy-87)*m(89,91)
+   point.x=X
+   point.y=lerp(top,H-58,m(85,91))
   }
  }
  if(p>=90){
