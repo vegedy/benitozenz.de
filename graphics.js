@@ -23,7 +23,18 @@ function pen(){
    for(let j=0;j<73;j++){let a=j*2.4,r=Math.sqrt(j)*8.6;node(1.35*r*Math.sin(a),r*Math.cos(a),2.3,j<8?red:gray,j<8?red:paper)}
    node(0,0,23+5*t,red,'none')
   }else if(i===2){
-   for(let j=-33;j<=33;j++){let a=j*3.2,h=(15+38*Math.cos(j*.17+t)**2)*(.14+.86*Math.cos(j*.85)**2)*(1-(j/36)**2);line(a,-h,a,h,j<66*t-33?red:ink,2)}
+   // Zwei Stimmen werden zeilenweise zum Protokoll.
+   rect(8,-72,106,144,5,gray,paper)
+   for(let j=0;j<4;j++){
+    const y=-45+j*30,c=j%2?ink:red,write=mix(t,.12*j,.6+.12*j)
+    for(let k=0;k<16;k++){
+     const x=-114+4*k+(j%2)*23,h=2+10*Math.sin(k*.7+j+t*3)**2
+     line(x,y-h,x,y+h,c,2)
+    }
+    node(24,y,3,c,c)
+    line(36,y,36+(j===3?39:60)*write,y,c,2,write)
+    line(36,y+8,36+44*write,y+8,gray,1,write)
+   }
   }else if(i<=5){
    for(let j=2;j>=0;j--)rect(-63+7*j,-74-5*j,126,153,3,gray,paper)
    line(-46,-52,33,-52,ink,3)

@@ -3,7 +3,7 @@ const groups = ['Projekte','Texte','Persönliches']
 const records = [
  ['Augmented Reality','Tracking mit und ohne Marker','Digitale Objekte im Raum verankern.'],
  ['Semantische Suche','RAG mit Vektordatenbanken','Passende Textstellen für eine Antwort finden.'],
- ['Sprachverarbeitung','Vom Forschungsbericht zum Hörbuch','Aus Markdown werden gesprochene Kapitel.'],
+ ['Sprachverarbeitung','Vom Gesprächsprotokoll zur Dokumentation','Diarisierung, Transkription und Extraktion.'],
  ['Model Collapse','2026  /  Machine Learning','Was geht verloren, wenn Modelle von Modellen lernen?'],
  ['Visualisierungsmethoden in Python','2025  /  Datenvisualisierung','Welche Darstellung macht einen Vergleich leichter?'],
  ['KI im Haushalt','2025  /  Künstliche Intelligenz','Welche Arbeit im Alltag kann KI abnehmen?'],
