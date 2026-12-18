@@ -104,11 +104,11 @@ function story(p,phone=false){
    let head=phone?132:94
    if(phone&&i===4){text(0,head,'Visualisierungsmethoden',39,'i');text(0,head+44,'in Python',39,'i');head+=44}
    else text(0,head,title,phone?(i===7?41:44):48,'i')
-   mono(0,head+46,meta,false,phone?14:16)
-   if(phone&&summary.length>36){
+   if(meta)mono(0,head+46,meta,false,phone?14:16)
+   if(phone&&summary?.length>36){
     let idx=summary.lastIndexOf(' ',Math.ceil(summary.length*.61))
     text(0,head+98,summary.slice(0,idx),26);text(0,head+131,summary.slice(idx+1),26)
-   }else text(0,head+91,summary,phone?25:24)
+   }else if(summary)text(0,head+91,summary,phone?25:24)
    end()
   })
   g(m(22,24)*(1-m(57,59)))

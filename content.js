@@ -7,9 +7,9 @@ const records = [
  ['Model Collapse','2026  /  Machine Learning','Was geht verloren, wenn Modelle von Modellen lernen?'],
  ['Visualisierungsmethoden in Python','2025  /  Datenvisualisierung','Welche Darstellung macht einen Vergleich leichter?'],
  ['KI im Haushalt','2025  /  Künstliche Intelligenz','Welche Arbeit im Alltag kann KI abnehmen?'],
- ['Verheiratet','Persönliche Notiz',''],
- ['Mehrfacher Familienvater','Persönliche Notiz',''],
- ['Sportlich aktiv','Persönliche Notiz','']
+ ['Verheiratet'],
+ ['Mehrfacher Familienvater'],
+ ['Sportlich aktiv']
 ]
 const ethics=['Könnte ich bessere Antworten geben, wenn ich das Verhalten meines Nutzers überwache?', 'Darf ich das deshalb ohne seine Zustimmung?']
 const reply=['Benito ist Familienvater und Softwareentwickler. Er studiert Data Science und liebt Logik und einen gesunden Lebensstil.', 'Er mag sachliche Argumente und prüft gern, ob seine Überzeugungen zusammenpassen.', 'Frag ihn am besten selbst.']
