@@ -29,9 +29,9 @@ nav{gap:5px;margin-bottom:1.6vh}
 nav button{height:26px;position:relative}
 nav button:before,nav button:after{content:"";position:absolute;inset:45% 0 auto;height:3px;background:var(--line)}
 nav button:after{width:var(--progress);background:var(--red)}
-footer{position:relative}
+nav{position:relative}
 nav button.previewing:before{background:var(--ink)}
-#preview{position:absolute;bottom:calc(100% + 10px);pointer-events:none;white-space:nowrap;
+#preview{position:absolute;bottom:calc(55% + 10px);z-index:1;pointer-events:none;white-space:nowrap;
  padding:6px 10px;border-radius:5px;font-size:12px;color:var(--paper);background:var(--ink)}
 #preview:after{content:"";position:absolute;top:100%;left:var(--tip);transform:translateX(-50%);
  border:5px solid transparent;border-top-color:var(--ink)}
