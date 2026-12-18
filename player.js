@@ -6,10 +6,75 @@ let timer=0,playing=false,previousTime=0,position=0,lastText='',lastPaint='',req
 const maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight)
 const progress=()=>clamp(scrollY/maxScroll())*100
 const nearest=p=>stops.reduce((a,b)=>Math.abs(a-p)<Math.abs(b-p)?a:b)
+const pulse=$('#pulse')
+let sample=null,pausedAt=null,pulseAnimation=null
+let stretch=0,velocity=0,angle=0,springFrame=0,springTime=0
+
+// Die Feder verändert nur die Form. Der Mittelpunkt bleibt auf der Bahn.
+function spring(time){
+ const elapsed=Math.min(50,time-springTime)
+ springTime=time
+ const target=time-sample.time<45?sample.stretch:0
+ // Kleine Zeitschritte halten die Feder auch bei langsamen Frames stabil.
+ for(let ms=elapsed;ms>0;ms-=8){
+  const dt=Math.min(8,ms)/1000
+  velocity+=(1600*(target-stretch)-32*velocity)*dt
+  stretch+=velocity*dt
+ }
+ const scale=1+stretch
+ dot.style.transform='rotate('+angle+'rad) scale('+scale+','+1/scale+')'
+ if(target||Math.abs(stretch)>.001||Math.abs(velocity)>.02){
+  springFrame=requestAnimationFrame(spring)
+ }else{
+  springFrame=0
+  dot.style.transform=''
+  dot.classList.add('idle')
+ }
+}
+function resetMotion(){
+ cancelAnimationFrame(springFrame)
+ springFrame=stretch=velocity=0
+ sample=null
+ pulseAnimation?.cancel()
+ dot.style.transform=''
+ dot.classList.remove('idle')
+}
+function movePoint(point,time,q,w,h){
+ if(reduced.matches||pausedAt!==null)return
+ if(sample&&(sample.w!==w||sample.h!==h||Math.abs(q-sample.q)>6))resetMotion()
+ const {x,y,modelY}=point
+ const offset=modelY===undefined?null:y-modelY
+ if(offset===null)pulseAnimation?.cancel()
+ let speed=0
+ if(sample){
+  const dx=x-sample.x,dy=y-sample.y
+  speed=Math.hypot(dx,dy)/Math.max(8,Math.min(50,time-sample.time))
+  if(speed>.025)angle=Math.atan2(dy,dx)
+  // Beim Überqueren der Mitte in beiden Richtungen genau einmal auslösen.
+  if(offset!==null&&sample.offset!==null&&sample.offset!==0&&sample.offset*offset<=0){
+   pulse.setAttribute('cx',x)
+   pulse.setAttribute('cy',modelY)
+   pulseAnimation?.cancel()
+   pulseAnimation=pulse.animate([
+    {transform:'scale(1)',opacity:.78},
+    {transform:'scale(1.85)',opacity:0}
+   ],{duration:380,easing:'ease-out'})
+  }
+ }
+ sample={x,y,offset,time,q,w,h,stretch:.22*clamp((speed-.025)/.65)}
+ if(!springFrame){
+  if(!sample.stretch){dot.classList.add('idle');return}
+  dot.classList.remove('idle')
+  springTime=time
+  springFrame=requestAnimationFrame(spring)
+ }
+}
+
 let displayed=progress(),lastFrame=0,stepMotion=null
 function paint(time=performance.now()){
  request=0
  const target=progress()
+ if(target!==pausedAt)pausedAt=null
  // Kurzes, zeitbasiertes Nachlaufen für Mausrad und Touch. Große Sprünge direkt anzeigen.
  const dt=lastFrame?Math.min(50,time-lastFrame):16
  lastFrame=time
@@ -32,6 +97,7 @@ function paint(time=performance.now()){
   $('#crop').setAttribute('width',W);$('#crop').setAttribute('height',H)
   drawing.innerHTML=scene.svg
   dot.setAttribute('cx',point.x);dot.setAttribute('cy',point.y);dot.setAttribute('r',point.r)
+  movePoint(point,time,q,w,h)
   function place(el,attr){
    el.hidden=!attr||attr.opacity<=0
    if(el.hidden)return
@@ -66,6 +132,8 @@ function invalidate(){if(!request)request=requestAnimationFrame(paint)}
 function pause(){
  if(!playing)return
  playing=false
+ pausedAt=progress()
+ resetMotion()
  cancelAnimationFrame(timer)
  $('#play').setAttribute('aria-pressed','false')
  invalidate()
@@ -83,6 +151,7 @@ function run(time){
 function start(){
  if(playing)return
  position=progress()>=99.95?0:progress()
+ pausedAt=null
  previousTime=0;playing=true
  $('#play').textContent='Ⅱ Pause'
  $('#play').setAttribute('aria-pressed','true')
@@ -130,5 +199,5 @@ addEventListener('keydown',e=>{
 })
 addEventListener('scroll',invalidate,{passive:true})
 addEventListener('resize',invalidate)
-reduced.addEventListener('change',invalidate)
+reduced.addEventListener('change',()=>{resetMotion();lastPaint='';invalidate()})
 paint()

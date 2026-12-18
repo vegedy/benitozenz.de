@@ -39,3 +39,9 @@ noscript{position:fixed;inset:15%;background:var(--paper);font:22px F,serif}
  button,a{transition:color .2s ease,opacity .2s ease}
  nav button:before{transition:background .2s ease}
 }
+
+#point,#pulse{transform-box:fill-box;transform-origin:center}
+@keyframes breathe{50%{scale:1.055}}
+@media(prefers-reduced-motion:no-preference){
+ #point.idle{animation:breathe 3.2s ease-in-out infinite}
+}

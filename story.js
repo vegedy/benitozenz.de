@@ -63,6 +63,7 @@ function story(p,phone=false){
    const arc=clamp((distance-107)/(28*Math.PI))*Math.PI
    point.x=x-Math.min(distance,107,perimeter-distance)-28*Math.sin(arc)
    point.y=y+(track-28-finish)*m(8.5,15)+28*(1-Math.cos(arc))-pan
+   if(p>=8.5&&p<=15)point.modelY=cy-pan
   }
   end()
  }
@@ -186,6 +187,7 @@ function story(p,phone=false){
   if(p>=85){
    point.x=X
    point.y=lerp(top,H-58,m(85,91))
+   point.modelY=cy
   }
  }
  if(p>=90){
