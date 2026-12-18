@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s)
 const stage=$('#stage'),dot=$('#point'),drawing=$('#drawing'),send=$('#send'),links=$('#links')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const duration=72000
+const duration=62000
 let timer=0,playing=false,previousTime=0,position=0,lastText='',lastPaint='',request=0,segment=-1
 const maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight)
 const progress=()=>clamp(scrollY/maxScroll())*100
@@ -15,9 +15,9 @@ function paint(time=performance.now()){
  lastFrame=time
  if(playing||reduced.matches||stepMotion?.target!==target)stepMotion=null
  if(stepMotion){
-  displayed=lerp(stepMotion.from,target,mix(time,stepMotion.start,stepMotion.start+520))
+  displayed=lerp(stepMotion.from,target,accelerate((time-stepMotion.start)/390))
  }else if(playing||reduced.matches||Math.abs(target-displayed)>6)displayed=target
- else displayed=lerp(displayed,target,1-Math.exp(-dt/65))
+ else displayed=lerp(displayed,target,1-Math.exp(-dt/42))
  if(Math.abs(target-displayed)<.002){displayed=target;stepMotion=null}
  else invalidate()
  const p=displayed,i=chapters.reduce((n,[v],j)=>p>=v?j:n,0)

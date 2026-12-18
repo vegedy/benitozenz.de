@@ -1,6 +1,13 @@
 const ink='#22231f',gray='#7d7e76',red='#c4391c',paper='#f8f6ee',hair='#bfc0b6'
 const clamp=x=>Math.min(1,Math.max(0,x)), lerp=(a,b,t)=>a+(b-a)*t
 const ease=t=>(t=clamp(t),t*t*(3-2*t)), mix=(x,a,b)=>ease((x-a)/(b-a))
+// Mehr Tempo in der Mitte, mit ruhigen Endpunkten beim Vor- und Zurückscrollen.
+function accelerate(t){
+ t=clamp(t)
+ return t*t/(t*t+(1-t)**2)
+}
+// Nur die Illustrationen dürfen kurz über ihre Zielgröße hinausgehen.
+const settle=t=>1+(t-1)**2*(2.15*t-1)
 function pen(){
  let svg=''
  const add=s=>svg+=s, g=(op=1,t='')=>add('<g opacity="'+clamp(op)+'" transform="'+t+'">'),end=()=>add('</g>')

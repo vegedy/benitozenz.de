@@ -5,13 +5,13 @@ function story(p,phone=false){
  const b=pen(),{add,g,end,text,path,line,node,rect,model,sketch}=b
  const mono=(x,y,v,r=false,size=15,a)=>text(x,y,v,size*(phone?1.18:1),r?'m r':'m',a)
  const at=(x,y,s=1)=>'translate('+x+' '+y+') scale('+s+')'
- const m=(a,c)=>mix(p,a,c)
+ const m=(a,c)=>accelerate((p-a)/(c-a))
  const point={x:X,y:Y,r:6}
  let send=null,links=null
  const top=phone?142:108, gap=phone?195:337, track=Y+765
  const pan=540*m(2,10)+(track-top-540)*m(14,22)
  const startX=X+(phone?168:225), startY=Y-24
- const handoff=m(18,22),read=m(21,24)
+ const handoff=m(18,22),read=m(20.6,23.8)
  const tab= -1+m(34,36)+m(46,48)
 
  // Frage und Harness teilen sich eine Kamerafahrt und denselben Verbindungspfad.
@@ -35,14 +35,15 @@ function story(p,phone=false){
    end()
   }
   let cy=Y+540
-  let t=m(.6,8.5),e=1-t, finish=cy-87
+  let t=m(.15,8.5),e=1-t, finish=cy-87
   let x=lerp(startX,X,t*t*(3-2*t))
   let y=e**3*startY+3*e*e*t*(startY+169)+3*e*t*t*(finish-159)+t**3*finish
   // De Casteljau: die rote Linie endet geometrisch exakt am Punkt.
   let a=lerp(startY,startY+169,t),c=lerp(startY+169,finish-159,t)
   if(t>0)path('M'+startX+' '+startY+' C'+startX+' '+a+' '+lerp(startX,X,t*t)+' '+lerp(a,c,t)+' '+x+' '+y,red,1.8)
   const size=phone?250:312
-  g(m(3,5))
+  const zoom=.94+.06*settle(m(3,6))
+  g(m(3,5),at(X*(1-zoom),cy*(1-zoom),zoom))
   rect(X-size,cy-162,2*size,325,27,gray,'none','5 7')
   mono(X-size+24,cy-124,'AGENT HARNESS',false,14,'start')
   line(X,cy-87,X,cy+87,red,1.8,m(8,10))
@@ -96,11 +97,14 @@ function story(p,phone=false){
   records.forEach(([title,meta,summary],i)=>{
    const mid=25+i*4
    if(Math.abs(p-mid)>=2.9)return
-   const enter=m(mid-2.9,mid-1.1),exit=m(mid+1.1,mid+2.9)
-   const dx=W*(1-enter-exit)
+   const enter=m(mid-2.65,mid-1.35),exit=m(mid+1.35,mid+2.65)
+   const reveal=m(mid-2.05,mid-1.18)
+   const size=.76+.24*settle(mix(p,mid-2.7,mid-.9))-.12*exit
+   const dx=W*.36*(1-enter-exit)
    g(enter*(1-exit),at(X+dx,Y+(phone?-5:6)))
-   g(1,at(0,phone?-30:-38,phone?1.18:1))
-   sketch(i,m(mid-2.9,mid+2.9));end()
+   g(1,at(0,(phone?-30:-38)+16*(1-enter),size*(phone?1.18:1)))
+   sketch(i,mix(p,mid-2.9,mid+2.9));end()
+   g(reveal*(1-m(mid+1.18,mid+2.05)),at(0,22*(1-reveal)-12*exit))
    let head=phone?132:94
    if(phone&&i===4){text(0,head,'Visualisierungsmethoden',39,'i');text(0,head+44,'in Python',39,'i');head+=44}
    else text(0,head,title,phone?(i===7?41:44):48,'i')
@@ -109,7 +113,7 @@ function story(p,phone=false){
     let idx=summary.lastIndexOf(' ',Math.ceil(summary.length*.61))
     text(0,head+98,summary.slice(0,idx),26);text(0,head+131,summary.slice(idx+1),26)
    }else if(summary)text(0,head+91,summary,phone?25:24)
-   end()
+   end();end()
   })
   g(m(22,24)*(1-m(57,59)))
   const idx=Math.min(8,Math.max(0,Math.floor((p-23)/4)))
@@ -120,7 +124,7 @@ function story(p,phone=false){
  const left=phone?44:126,right=W-left
  if(p>=59&&p<70){
   const u=m(59.3,63),v=m(63,70),k=m(59.5,63)*(1-m(65,70))
-  const z=m(59,70)
+  const z=mix(p,59,70)
   let x=lerp(X+gap,left,u)+v*(right-left)
   const baseline=lerp(top,Y,u)
   const wave=(a,j)=>baseline+k*(Math.sin((a-X)*8/W-2.7*z+j*.055)*(106-j*1.6)+j*3.1)*(phone?1.5:1)
@@ -151,11 +155,12 @@ function story(p,phone=false){
   let x=lerp(right,X,go)
   g(t*(1-m(81,82.5)))
   mono(left,y1-(phone?238:174),'GEDANKENEXPERIMENT',true,15,'start')
-  g(1-.39*v)
+  g(1-.39*v,at(0,20*(1-t)))
   let lines=phone?['Könnte ich bessere Antworten','geben, wenn ich das Verhalten','meines Nutzers überwache?']:['Könnte ich bessere Antworten geben, wenn ich','das Verhalten meines Nutzers überwache?']
   lines.forEach((v,i)=>text(left,y1-25-(lines.length-1-i)*(phone?49:56),v,phone?36:43,'','start'))
   end()
-  g(m(76.8,79.1))
+  const answer=m(76.8,78.8)
+  g(answer,at(0,18*(1-answer)))
   if(phone){
    text(left,y2-76,'Darf ich das deshalb ohne',40,'i','start')
    text(left,y2-23,'seine Zustimmung?',40,'i','start')
@@ -195,21 +200,23 @@ function story(p,phone=false){
   g(m(89.9,92));mono(x,y,'WER IST BENITO ZENZ?',true,16,'start');line(x,y+24,W-x,y+24,hair);end()
   let row=y+92
   lines.forEach((block,i)=>{
-   let a=m(91+i*2,93+i*2)
+   let a=m(91+i*1.65,92.65+i*1.65)
    g(a)
    for(let l of block){text(x,row+13*(1-a),l,phone?30:30,'','start');row+=phone?47:43}
    end();row+=27
   })
   row+=23
   const target=x+(phone?472:520)
-  g(m(95,97));add('<text x="'+x+'" y="'+row+'" class="i" font-size="'+(phone?45:49)+'" textLength="'+(target-x-8)+'" lengthAdjust="spacingAndGlyphs">Frag ihn am besten selbst</text>');end()
+  const prompt=m(94.6,96.4)
+  g(prompt,at(0,16*(1-prompt)));add('<text x="'+x+'" y="'+row+'" class="i" font-size="'+(phone?45:49)+'" textLength="'+(target-x-8)+'" lengthAdjust="spacingAndGlyphs">Frag ihn am besten selbst</text>');end()
   let t=m(91,98)
   if(p>=91){
    point.x=lerp(X,target,t*t)
    point.y=lerp(H-58,row-5,t)
    point.r=lerp(6,5,t)
   }
-  links={x:X,y:row+(phone?112:81),opacity:m(98,100)}
+  const show=m(97.5,99.5)
+  links={x:X,y:row+(phone?112:81)+14*(1-show),opacity:show}
  }
  return {W,H,point,send,links,svg:b.markup()}
 }
