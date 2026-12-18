@@ -95,29 +95,36 @@ function story(p,phone=false){
   end()
  }
  if(p>22&&p<60){
-  records.forEach(([title,meta,summary],i)=>{
-   const mid=25+i*4
-   if(Math.abs(p-mid)>=2.9)return
-   const enter=m(mid-2.65,mid-1.35),exit=m(mid+1.35,mid+2.65)
-   const reveal=m(mid-2.05,mid-1.18)
-   const size=.76+.24*settle(mix(p,mid-2.7,mid-.9))-.12*exit
+  // Zusammenhängende Illustrationen teilen sich eine Bühne. Nur an den
+  // Gruppengrenzen fährt die gesamte Illustration ein oder aus.
+  for(const [first,last] of [[0,0],[1,1],[2,5],[6,7],[8,8]]){
+   const start=25+first*4,finish=25+last*4
+   if(p<=start-2.65||p>=finish+2.65)continue
+   const enter=m(start-2.65,start-1.35),exit=m(finish+1.35,finish+2.65)
+   const size=.76+.24*settle(mix(p,start-2.7,start-.9))-.12*exit
    const dx=W*.36*(1-enter-exit)
-   g(enter*(1-exit),at(X+dx,Y+(phone?-5:6)))
-   g(1,at(0,(phone?-30:-38)+16*(1-enter),size*(phone?1.18:1)))
-   sketch(i,mix(p,mid-2.9,mid+2.9));end()
-   g(reveal*(1-m(mid+1.18,mid+2.05)),at(0,22*(1-reveal)-12*exit))
+   g(enter*(1-exit),at(X+dx,Y+(phone?-35:-32)+16*(1-enter),size*(phone?1.18:1)))
+   sketch(first,mix(p,start-2.9,start+2.9),p)
+   end()
+  }
+  const idx=Math.min(8,Math.max(0,Math.floor((p-23)/4)))
+  if(p>=23&&p<59){
+   const i=idx,[title,meta,summary]=records[i],mid=25+i*4
+   const reveal=m(mid-2,mid-1.35),exit=m(mid+1.35,mid+2)
+   const visible=m(23,23.5)*(1-m(58.5,59))
+   g(visible*(.76+.24*(reveal-exit)),at(X,Y+(phone?-5:6)+5*(1-reveal-exit)))
    let head=phone?132:94
    if(phone&&i===4){text(0,head,'Visualisierungsmethoden',39,'i');text(0,head+44,'in Python',39,'i');head+=44}
    else text(0,head,title,phone?(i===7?41:44):48,'i')
+   g(reveal*(1-exit),at(0,12*(1-reveal-exit)))
    if(meta)mono(0,head+46,meta,false,phone?14:16)
    if(phone&&summary?.length>36){
     let idx=summary.lastIndexOf(' ',Math.ceil(summary.length*.61))
     text(0,head+98,summary.slice(0,idx),26);text(0,head+131,summary.slice(idx+1),26)
    }else if(summary)text(0,head+91,summary,phone?25:24)
    end();end()
-  })
+  }
   g(m(22,24)*(1-m(57,59)))
-  const idx=Math.min(8,Math.max(0,Math.floor((p-23)/4)))
   mono(X,H-30,['PROJEKT','LESE TEXT','NOTIZ'][Math.floor(idx/3)]+'   0'+(idx%3+1)+' / 03',false,13)
   end()
  }

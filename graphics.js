@@ -21,7 +21,83 @@ function pen(){
   for(let i=0;i<16;i++) add('<ellipse rx="87" ry="48" transform="rotate('+(i*11.25+angle)+')" stroke="'+ink+'" fill="none" opacity=".7"/>')
   node(0,0,45,paper);text(0,9,'LLM',26);end()
  }
- function sketch(i,t){
+ // Jede Sprachzeile bildet eine oder zwei Kurven. Die Endpunkte benachbarter
+ // Abschnitte treffen sich exakt, sobald die Verteilung vollständig ist.
+ function waveform(t,fold){
+  for(let j=0;j<4;j++){
+   const y=-45+j*30,c=j%2?ink:red,write=mix(t,.12*j,.6+.12*j)
+   if(fold<1){
+    g(1-mix(fold,0,.45))
+    node(24,y,3,c,c)
+    line(36,y,36+(j===3?39:60)*write,y,c,2,write)
+    line(36,y+8,36+44*write,y+8,gray,1,write)
+    end()
+   }
+   const count=j%2?16:8
+   let d=''
+   for(let k=0;k<16;k++){
+    const x=-114+4*k+(j%2)*23,h=2+10*Math.sin(k*.7+j+t*3)**2
+    if(!fold){line(x,y-h,x,y+h,c,2);continue}
+    const curve=[5,3,2,0][j]-Math.floor(k/count)
+    const color=curve===5?red:j%2?ink:'color-mix(in srgb,'+ink+' '+fold*100+'%,'+red+')'
+    // Fertige Teilstücke pro Kurve zu einem einzigen SVG-Pfad verbinden.
+    if(fold<1||k%count===0)d=''
+    for(let n=0;n<=8;n++){
+     const u=n/8,a=-46+92*((k%count)+u)/count
+     const b=8-(23+4*curve)*Math.exp(-.5*(a/(22-3*curve))**2)
+     d+=(d?'L':'M')+lerp(x,a,fold)+' '+lerp(y+(2*u-1)*h,b,fold)
+    }
+    if(fold<1||(k+1)%count===0)path(d,color,2-fold)
+   }
+  }
+ }
+ function papers(p){
+  const fold=mix(p,33.85,36.15),bars=mix(p,38,40),house=mix(p,42,44)
+  // Das Protokoll wird zum vorderen Blatt des gemeinsamen Papierstapels.
+  g(fold)
+  for(let j=2;j>0;j--)rect(-63+7*j,-74-5*j,126,153,3,gray,paper)
+  end()
+  rect(8-71*fold,-72-2*fold,106+20*fold,144+9*fold,5-2*fold,gray,paper)
+  g(mix(fold,.55,1))
+  line(-46,-52,33,-52,ink,3)
+  for(let j=0;j<4;j++)line(-46,23+j*12,j===3?14:44,23+j*12,gray)
+  end()
+  if(bars<1){
+   g(1-bars)
+   waveform(mix(p,30.1,35.9),fold)
+   end()
+  }
+  if(bars>0){
+   // Jeder Balken verengt sich zu einer Kante von Dach, Wänden oder Tür.
+   const edges=[[-25,8,-25,-14],[-25,-14,0,-33],[-5,8,-5,-7],[-5,-7,5,-7],[5,8,5,-7],[25,-14,0,-33],[25,8,25,-14]]
+   g(bars)
+   edges.forEach(([a,b,c,d],j)=>{
+    const x=-46+j*13,y=7-bars*[13,29,18,37,23,42,33][j]
+    const corners=[[x,7,a,b],[x,y,c,d],[x+8,y,c,d],[x+8,7,a,b]]
+    const outline=corners.map(([x,y,u,v])=>lerp(x,u,house)+' '+lerp(y,v,house))
+    path('M'+outline.join('L')+'Z',j===5?red:ink,1+.5*house)
+   })
+   line(-25,8,25,8,ink,1.5,house)
+   end()
+  }
+  const scan=-69+144*mix(p,35,47)
+  line(-71,scan,70,scan,red,2,fold)
+ }
+ function rings(p){
+  const split=mix(p,49.9,52.1),distance=31-6*mix(p,46.1,51.9)
+  const grow=3*mix(p,50.1,55.9)
+  for(let k=-1;k<=1;k++){
+   g(k?1:split)
+   for(let j=0;j<10;j++){
+    const r=lerp(47+Math.floor(j/2)*2.3,17+j*(k?2.4:4)+grow,split)
+    g(j%2?split:1)
+    node(k*lerp(distance,49,split),(k?6:-13)*split,r,j===0?red:ink,'none')
+    end()
+   }
+   end()
+  }
+ }
+ function sketch(i,t,p){
   if(i===0){
    for(let j=0;j<4;j++){g(1,'rotate('+j*90+')');path('M-65 -43V-65H-43',gray,2);end()}
    g(1,'translate(0 '+(6-10*t)+')');path('M0 -50L47 -24V27L0 53L-47 27V-24Z M-47 -24L0 2L47 -24M0 2V53',ink,2)
@@ -30,30 +106,9 @@ function pen(){
    for(let j=0;j<73;j++){let a=j*2.4,r=Math.sqrt(j)*8.6;node(1.35*r*Math.sin(a),r*Math.cos(a),2.3,j<8?red:gray,j<8?red:paper)}
    node(0,0,23+5*t,red,'none')
   }else if(i===2){
-   // Zwei Stimmen werden zeilenweise zum Protokoll.
-   rect(8,-72,106,144,5,gray,paper)
-   for(let j=0;j<4;j++){
-    const y=-45+j*30,c=j%2?ink:red,write=mix(t,.12*j,.6+.12*j)
-    for(let k=0;k<16;k++){
-     const x=-114+4*k+(j%2)*23,h=2+10*Math.sin(k*.7+j+t*3)**2
-     line(x,y-h,x,y+h,c,2)
-    }
-    node(24,y,3,c,c)
-    line(36,y,36+(j===3?39:60)*write,y,c,2,write)
-    line(36,y+8,36+44*write,y+8,gray,1,write)
-   }
-  }else if(i<=5){
-   for(let j=2;j>=0;j--)rect(-63+7*j,-74-5*j,126,153,3,gray,paper)
-   line(-46,-52,33,-52,ink,3)
-   for(let j=0;j<4;j++)line(-46,23+j*12,j===3?14:44,23+j*12,gray)
-   if(i===3)for(let k=0;k<6;k++){let d='';for(let x=-46;x<=46;x++)d+=(d?'L':'M')+x+' '+(8-(23+4*k)*Math.exp(-.5*(x/(22-3*k))**2));path(d,k===5?red:ink)}
-   if(i===4)for(let j=0;j<7;j++)rect(-46+j*13,7-[13,29,18,37,23,42,33][j],8,[13,29,18,37,23,42,33][j],0,j===5?red:ink)
-   if(i===5)path('M-25 8V-14L0 -33L25 -14V8Z M-5 8V-7H5V8',ink,1.5)
-   line(-71,-69+t*144,70,-69+t*144,red,2)
+   papers(p)
   }else if(i===6){
-   for(let j=-1;j<=1;j+=2)for(let n=0;n<5;n++)node(j*(31-6*t),0,47+n*2.3,n===0?red:ink,'none')
-  }else if(i===7){
-   for(let k=0;k<3;k++)for(let j=0;j<10;j++)node((k-1)*49,Math.abs(k-1)*19-13,17+j*(k===1?4:2.4)+3*t,j===0?red:ink,'none')
+   rings(p)
   }else{
    for(let j=0;j<13;j++){g(1,'rotate('+(-32+j*2+t*7)+')');path('M-100 0H-50L-25 -37L0 45L33 -60L56 0H100',j===6?red:ink,j===6?2:1);end()}
   }
