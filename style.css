@@ -29,7 +29,13 @@ nav{gap:5px;margin-bottom:1.6vh}
 nav button{height:26px;position:relative}
 nav button:before,nav button:after{content:"";position:absolute;inset:45% 0 auto;height:3px;background:var(--line)}
 nav button:after{width:var(--progress);background:var(--red)}
-nav button:hover:before{background:#aaa99f}
+footer{position:relative}
+nav button.previewing:before{background:var(--ink)}
+#preview{position:absolute;bottom:calc(100% + 10px);pointer-events:none;white-space:nowrap;
+ padding:6px 10px;border-radius:5px;font-size:12px;color:var(--paper);background:var(--ink)}
+#preview:after{content:"";position:absolute;top:100%;left:var(--tip);transform:translateX(-50%);
+ border:5px solid transparent;border-top-color:var(--ink)}
+@keyframes showPreview{from{opacity:0;transform:translateY(4px)}}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 noscript{position:fixed;inset:15%;background:var(--paper);font:22px F,serif}
 @media(max-width:620px){header,#tools{font-size:12px}.arrows{gap:0}.arrows button{width:32px}#label{font-size:10px}.arrows button{font-size:20px}#home{font-size:27px}}
@@ -37,6 +43,7 @@ noscript{position:fixed;inset:15%;background:var(--paper);font:22px F,serif}
 @media(max-height:500px){header{height:36px}#home{font-size:23px}#tools{height:30px}nav{margin:0}nav button{height:16px}}
 @media(prefers-reduced-motion:no-preference){
  button,a{transition:color .2s ease,opacity .2s ease}
+ #preview{animation:showPreview .14s ease-out}
  nav button:before{transition:background .2s ease}
 }
 

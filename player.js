@@ -168,9 +168,38 @@ function step(dir){
  const p=progress()
  go(dir>0?stops.find(x=>x>p+.1)??100:stops.slice().reverse().find(x=>x<p-.1)??0)
 }
+// Die Vorschau wiederholt den zugänglichen Namen des Buttons nur visuell.
+const preview=$('#preview')
+let previewButton=null
+function positionPreview(){
+ if(!previewButton)return
+ const center=previewButton.offsetLeft+previewButton.offsetWidth/2
+ const width=preview.offsetWidth
+ const left=Math.max(0,Math.min(center-width/2,preview.parentElement.clientWidth-width))
+ preview.style.left=left+'px'
+ preview.style.setProperty('--tip',(center-left)+'px')
+}
+function hidePreview(){
+ previewButton?.classList.remove('previewing')
+ previewButton=null
+ preview.hidden=true
+}
+function showPreview(button){
+ previewButton?.classList.remove('previewing')
+ previewButton=button
+ button.classList.add('previewing')
+ preview.textContent=button.getAttribute('aria-label')
+ preview.hidden=false
+ positionPreview()
+}
+new ResizeObserver(positionPreview).observe(preview.parentElement)
 const buttons=chapters.map(([a,v,name],i)=>{
  const b=document.createElement('button')
- b.title=name;b.setAttribute('aria-label',name)
+ b.setAttribute('aria-label',name)
+ b.onpointerenter=e=>{if(e.pointerType==='mouse')showPreview(b)}
+ b.onfocus=()=>{if(b.matches(':focus-visible'))showPreview(b)}
+ b.onpointerleave=b.onblur=()=>{if(previewButton===b)hidePreview()}
+ b.onpointerdown=e=>{if(e.pointerType==='touch')hidePreview()}
  b.style.flex=(chapters[i+1]?.[0]??100)-a
  b.onclick=()=>go(v)
  $('nav').append(b)
@@ -188,6 +217,7 @@ for(let event of ['wheel','touchstart','pointerdown']){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='Escape'&&previewButton){hidePreview();return}
  if(e.key===' '&&!e.target.closest('button,a')){
   e.preventDefault();playing?pause():start();return
  }
